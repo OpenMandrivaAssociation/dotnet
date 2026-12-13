@@ -13,7 +13,7 @@
 # It must be created locally and uploaded as part of the spec binaries to ABF for each major version.
 # Stage 2 is performed by this spec
 
-%define sdk_version 10.0.403
+%define sdk_version 10.0.405
 %define servicing_version 26075.103
 
 %define bootstrap_version 10.0.103
@@ -27,8 +27,8 @@
 %define product_version 26.90
 
 Name:		   dotnet
-Version:        10.0.14
-Release:        2
+Version:        10.0.16
+Release:        1
 Summary:        .NET SDK meta package
 Group:          Development
 License:        MIT
@@ -40,7 +40,7 @@ Source2:        %name-sdk-%{bootstrap_version}-%{_vendor}.%{product_version}-%{b
 Source3:        Private.SourceBuilt.Artifacts.%{bootstrap_version}-servicing.%{servicing_version}.%{_vendor}.%{product_version}-%{bootstrap_arch}.tar.gz
 
 # Build fix from upstream for openssl 4 compilation
-Patch1:		73ae2764c385c0f7dd6ecd53aeaa961fd6db508c.diff.new
+#Patch1:		73ae2764c385c0f7dd6ecd53aeaa961fd6db508c.diff.new
 
 BuildRequires:  cmake
 BuildRequires:  make
@@ -290,7 +290,7 @@ tar zxf %{S:3} -C bs_artifacts
     --with-packages %{_builddir}/%name-%version/bs_artifacts
 
 # Revert the requirements
-sed -i 's/112/103/' global.json
+sed -i 's/115/103/' global.json
 
 %ifarch %{aarch64}
 # This builder reports 160 CPUs. Uncapped MSBuild (/m) and ninja ($(nproc))
@@ -321,8 +321,9 @@ tar zxf artifacts/assets/Release/%name-sdk-*.tar.gz -C %{buildroot}%{_libdir}/do
 # except for when we have no other choice and ca-certificates doesn't
 # provide it. Currently ca-ceritificates has no support for
 # timestamping certificates (timestamp.ctl).
-find %{buildroot}%{_libdir}/%name -name 'codesignctl.pem' -delete
-if [[ $(find %{buildroot}%{_libdir}/%name -name '*.pem' -print | wc -l) != 1 ]]; then
+# for some reason it doesnt nuget doesnt work without this
+#find %{buildroot}%{_libdir}/%name -name 'codesignctl.pem' -delete
+if [[ $(find %{buildroot}%{_libdir}/%name -name '*.pem' -print | wc -l) != 2 ]]; then
     find %{buildroot}%{_libdir}/%name -name '*.pem' -print
     echo "too many certificate bundles"
     exit 2
